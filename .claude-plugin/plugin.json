@@ -1,6 +1,6 @@
 {
   "name": "predictme-bet-qa",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Drive a real Chrome browser with Claude Code to QA-test PredictMe practice-mode betting: claim TEST balance, place bets on the grid, verify the result, and produce a report.",
   "author": {
     "name": "PredictMe"

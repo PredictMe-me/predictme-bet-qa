@@ -103,22 +103,41 @@ The practice faucet grants **$1000 TEST** when the current TEST balance is **bel
 The betting grid is an HTML `<canvas>` — there are no per-cell DOM elements, so cells are clicked
 by coordinate. The stake preset buttons ARE real DOM buttons.
 1. Click the stake preset matching `amount` (a button labelled `$1` / `$5` / `$10` / `$25`).
-2. Compute click points at runtime from the live canvas rect (never hardcode pixels):
+2. Compute click points at runtime from the live canvas rect (never hardcode pixels). **The
+   `computer` tool clicks in SCREENSHOT-pixel space, which is usually scaled down from CSS-pixel
+   space** (e.g. a 2018px-wide viewport renders to a 1400px-wide screenshot). Get both sizes and
+   apply the scale factor, or you will click the wrong cell:
    ```js
    (() => { const c = document.querySelector('canvas'); if(!c) return 'no-canvas';
      const r = c.getBoundingClientRect();
-     // a point just right of the NOW line, vertically centered — a live, bettable cell
-     return JSON.stringify({ x: Math.round(r.left + r.width*0.55), y: Math.round(r.top + r.height*0.5), w: Math.round(r.width), h: Math.round(r.height) }); })();
+     // page-space point just right of the NOW line, vertically centered — a live, bettable cell
+     return JSON.stringify({ pageX: Math.round(r.left + r.width*0.55), pageY: Math.round(r.top + r.height*0.5), innerW: window.innerWidth, innerH: window.innerHeight }); })();
    ```
-3. For each of `bets`: `computer` click at the computed `(x, y)` (vary `y` by ±60px between bets
-   so they land on different rows/cells). After each click, give the app a moment, then read
-   console for the outcome (next step).
+   Take a `screenshot`, note its width `Ws`/height `Hs`, then `scale = Ws / innerW`. Click at
+   `(pageX*scale, pageY*scale)`. (Equivalently: just read a cell's position visually from the
+   screenshot and click that — the grid cells are clearly labelled with multipliers like `3.9x`.)
+3. For each of `bets`: `computer` `left_click` at the scaled point (vary the page Y by ±60px
+   between bets so they land on different rows/cells). Give the app ~1s, then verify (next step).
 
 ### 6. Verify
-1. `read_console_messages` with pattern `\\[PredictMe\\] Bet|rejected|placed|GRID_` — capture each
-   bet's accept/reject line.
-2. Read the header balance and active-bets count again; compute the delta vs before betting.
-3. Take an after `computer` screenshot.
+**Primary signal — balance / active-bet delta** (most reliable). Re-read the header balance and
+active-bet count and compare to before:
+- A practice bet **reserves the stake**: balance drops by ~stake and/or active-bets increments.
+- On settlement the bet clears (active returns toward 0); a loss leaves balance down by the stake.
+- A correct `amount`-sized delta is proof the click landed on a live cell and placed a bet.
+
+```js
+(() => { const t=document.body.innerText;
+  return JSON.stringify({ balance:(t.match(/\\$[\\d,]+\\.\\d{2}/)||[])[0], active:(t.match(/(\\d+)\\s*active/)||[])[1]||'0' }); })();
+```
+
+**Secondary (best-effort) — console.** Try `read_console_messages` with pattern
+`\\[PredictMe\\] Bet|rejected|placed|GRID_`. Note: capture is timing-sensitive via the MCP and may
+return nothing even on a successful bet — **do not treat an empty console as a failure**; trust the
+balance/active delta. A `GRID_EXPIRED` line means the targeted cell aged out before the click —
+recompute the rect and retry on a cell nearer the NOW line.
+
+Take an after `computer` screenshot (the placed bet shows as a marker on the grid).
 
 ### 7. Report
 Produce a concise structured report:
