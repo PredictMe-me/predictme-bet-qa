@@ -1,0 +1,14 @@
+{
+  "name": "predictme-bet-qa",
+  "owner": {
+    "name": "PredictMe",
+    "url": "https://github.com/PredictMe-me"
+  },
+  "plugins": [
+    {
+      "name": "predictme-bet-qa",
+      "source": "./",
+      "description": "Drive a real Chrome browser with Claude Code to QA-test PredictMe practice-mode betting end to end."
+    }
+  ]
+}
