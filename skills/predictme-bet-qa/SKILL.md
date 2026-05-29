@@ -50,6 +50,18 @@ Create a TodoWrite item per phase and work them in order.
 3. If `signedIn` is false: **STOP**. Tell the user: "No active session — please connect your
    wallet in this browser tab, then re-run." Do not attempt to automate wallet connection.
 
+### 2b. Enable Fast Trading (session key) — manual, one-time
+Betting is gated behind a **session key**. When you reach the trading view you may see an
+**"Enable Fast Trading"** modal ("Sign once, bet without wallet popups for 4 hours") with a
+**"Sign with Wallet"** button. This authorizes a 4-hour session key so subsequent bets are signed
+automatically (no per-bet popup) — it is what makes automated clicking possible.
+
+**STOP and ask the user to click "Sign with Wallet" and approve in their wallet.** Do NOT click it
+yourself: it triggers a wallet-extension dialog that blocks automation, and authorizing a signature
+on the user's behalf is out of scope. Only continue once the modal is gone and a session exists
+(re-check step 2). If the balance still reads `$0.00` and "Waiting for data…", the session key is
+not yet active.
+
 ### 3. Switch to PRACTICE mode
 1. Take a `computer` screenshot to see the current layout.
 2. The header has a `LIVE | PRACTICE` toggle. If PRACTICE is not already active, click the
